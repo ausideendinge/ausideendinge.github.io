@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Eula · 3D-Druck</title>
+<meta name="description" content="Eula-Figur als drehbares 3D-Modell.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(../../faltwerkstatt/lib/zen-kaku-gothic-new-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(../../faltwerkstatt/lib/zen-kaku-gothic-new-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Zen Kaku Gothic New";font-weight:900;font-display:swap;src:url(../../faltwerkstatt/lib/zen-kaku-gothic-new-latin-900-normal.woff2) format("woff2")}</style>
+<style>
+:root{--ink:#26222e;--dim:#5b5668;--field:#cdcbe2;--line:#a5a2c4;--acc:#1e3ad6}
+:root.tag{--ink:#2b2722;--dim:#6a6257;--field:#e9e1d2;--line:#b9ad9a;--acc:#9a4526}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--field);color:var(--ink);font:16px/1.4 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;transition:background .5s,color .5s}
+#buehne{position:relative;touch-action:none}
+#buehne canvas{display:block;width:100%;height:100%;outline-offset:-3px}
+.hub{position:absolute;left:20px;top:8px;z-index:2;color:inherit;font-weight:700;padding:10px 0;text-underline-offset:4px}
+h1{position:absolute;left:20px;top:52px;margin:0;font-size:clamp(24px,5vw,36px);line-height:1.05;font-weight:500;pointer-events:none}
+#stand{position:absolute;left:20px;top:clamp(84px,calc(76px + 2.2vw),100px);margin:0;color:var(--dim);pointer-events:none}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 32px;align-items:center;padding:14px 20px 18px;border-top:1px solid var(--line)}
+label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-weight:500}
+output{color:var(--dim);font-weight:400;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--acc);cursor:pointer}
+.k{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;color:var(--ink);background:none;border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 18px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--field)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:700px){form{grid-template-columns:minmax(0,1fr);gap:4px 20px;padding:10px 16px 14px}.k{grid-column:1/-1}button{flex:1;padding:0 8px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="buehne"><a class="hub" href="../">← 3D-Drucke</a><h1>Eula</h1><p id="stand" role="status">Modell lädt …</p></main>
+<form id="f"><label for="exp">Zerlegen <output id="expw">0 %</output><input type="range" id="exp" min="0" max="100" value="0"></label><div class="k"><button type="button" id="spiel">Zerlegen</button><button type="button" id="vorn">Von vorn</button></div></form>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/OrbitControls.js"></script>
+<script>{
+const $=i=>document.getElementById(i),host=$('buehne'),T=window.THREE;
+(async()=>{
+if(!T)throw Error('3D-Bibliothek nicht erreichbar');
+const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputEncoding=T.sRGBEncoding;r.domElement.tabIndex=0;r.domElement.setAttribute('aria-label','3D-Modell der Eula-Figur, mit Finger oder Maus drehen');host.prepend(r.domElement);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(28,1,10,3000);cam.up.set(0,0,1);
+const oc=new T.OrbitControls(cam,r.domElement);oc.target.set(0,0,40);oc.enablePan=false;oc.minDistance=130;oc.maxDistance=700;oc.maxPolarAngle=1.6;
+const M=c=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:.88});
+const terra=M('#af654e'),kakao=M('#4d3324'),kreide=M('#ebebe3'),leinen=M('#dcc79c');
+// Material und Weg beim Zerlegen
+const P={koerper:[terra,0,0,0],brille:[kakao,0,0,0],schnabel:[leinen,0,-46,-14],auge_l:[kreide,-20,-34,6],pupille_l:[kakao,-20,-34,6],auge_r:[kreide,20,-34,6],pupille_r:[kakao,20,-34,6]};
+const D=await(await fetch('modell.json')).json(),B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,alle=[];
+for(const n in P){const g=new T.BufferGeometry(),v=Float32Array.from(new Int16Array(B(D[n][0])),x=>x/200),i=B(D[n][2]);
+ g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(B(D[n][1])),3,true));g.setIndex(new T.BufferAttribute(v.length/3<65536?new Uint16Array(i):new Uint32Array(i),1));
+ const m=new T.Mesh(g,P[n][0]);m.castShadow=m.receiveShadow=true;sc.add(m);alle.push([m,P[n]])}
+const tisch=new T.Mesh(new T.CircleGeometry(900,64),new T.ShadowMaterial({opacity:.2}));tisch.receiveShadow=true;sc.add(tisch);
+const hemi=new T.HemisphereLight('#ffffff','#c9b8a4',.72);hemi.position.set(0,0,1);sc.add(hemi);
+const sonne=new T.DirectionalLight('#fff3e0',.78);sonne.position.set(-140,-190,240);sonne.castShadow=true;sonne.shadow.mapSize.set(2048,2048);Object.assign(sonne.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:50,far:700});sonne.shadow.bias=-.0004;sonne.shadow.normalBias=.25;sonne.shadow.radius=4;sc.add(sonne);
+let ex=0,ziel=null,warte=0;const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,mal=()=>{if(!warte)warte=requestAnimationFrame(bild)};
+const bild=()=>{warte=0;if(ziel!==null){const q=ziel-ex;ex=ruhig||Math.abs(q)<.5?ziel:ex+q*.1;if(ex===ziel)ziel=null;else mal();$('exp').value=ex}
+ for(const [m,p] of alle)m.position.set(p[1],p[2],p[3]).multiplyScalar(ex/100);
+ $('expw').textContent=Math.round(ex)+' %';$('stand').textContent=ex>3?'Körper, zwei Augen, ein Schnabel':'Zum Drehen ziehen';$('spiel').textContent=(ziel??ex)>50?'Zusammensetzen':'Zerlegen';oc.update();r.render(sc,cam)};
+const vorn=()=>{const d=235*Math.max(1,.86/cam.aspect);cam.position.set(-.32*d,-.92*d,40+.2*d);mal()};
+const gr=()=>{const b=host.clientWidth,h=host.clientHeight;r.setSize(b,h,false);cam.aspect=b/h;cam.updateProjectionMatrix();if(!gr.da){gr.da=1;vorn()}mal()};
+oc.addEventListener('change',mal);new ResizeObserver(gr).observe(host);
+$('exp').oninput=e=>{ziel=null;ex=+e.target.value;mal()};$('spiel').onclick=()=>{ziel=(ziel??ex)>50?0:100;mal()};$('vorn').onclick=vorn;$('f').onsubmit=e=>e.preventDefault();
+})().catch(e=>{$('stand').textContent='Das Modell konnte nicht geladen werden: '+e.message});
+}</script></body></html>

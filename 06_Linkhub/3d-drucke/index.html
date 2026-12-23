@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-Drucke · Aus Ideen Dinge</title>
+<meta name="description" content="3D-Drucke von Nelson, zum Drehen und Zerlegen.">
+<meta name="robots" content="noindex">
+<meta name="tdm-reservation" content="1">
+<meta name="theme-color" content="#12141b">
+<meta name="color-scheme" content="light only">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D-Drucke">
+<meta property="og:description" content="3D-Drucke von Nelson, zum Drehen und Zerlegen.">
+<link rel="preload" href="https://lernen-mit-eula.de/assets/hub/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Schibsted Grotesk";src:url("https://lernen-mit-eula.de/assets/hub/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light only;--blau:#1e3ad6;--tinte:#12141b}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{min-height:100vh;padding:10px;background:var(--tinte);color:var(--tinte);font:400 17px/1.35 "Schibsted Grotesk",system-ui,sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:-7px}
+.kopf{position:relative;overflow:hidden;container-type:inline-size;height:clamp(480px,148vw,600px);border-radius:26px;color:#fff;background:var(--blau)}
+.plan,.echt{--u:1cqw;position:absolute;inset:0;overflow:hidden}
+.plan{background:linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px) -1px -1px/26px 26px,linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px) -1px -1px/26px 26px}
+.plan img,.echt img{position:absolute;left:57%;top:calc(-28*var(--u));width:calc(203*var(--u));height:auto;max-width:none;transform:translateX(-44.1%)}
+.plan img{opacity:.6}
+.echt{clip-path:polygon(0 67%,100% 23%,100% 100%,0 100%)}
+h1{position:absolute;left:22px;top:20px;font-size:min(62px,16.4cqw);font-weight:800;line-height:.92;letter-spacing:-.055em}
+h1 span{display:block}
+h1 i{font-style:normal;color:var(--blau);-webkit-text-stroke:3.5px #fff;paint-order:stroke fill;letter-spacing:-.03em}
+.wer{position:absolute;left:14px;bottom:14px;padding:8px 15px;border-radius:99px;background:#fff;color:var(--tinte);font-size:15px;font-weight:600}
+ul{list-style:none;display:grid;gap:10px;margin-top:10px}
+li a{position:relative;display:flex;overflow:hidden;min-height:176px;border-radius:26px;background:var(--f,#ff5a36);text-decoration:none}
+li a:has(.ding){min-height:286px}
+li div{flex:1;display:flex;flex-direction:column;padding:22px 0 20px 22px}
+h2{font-size:36px;font-weight:780;line-height:.95;letter-spacing:-.05em;text-wrap:balance}
+h2.lang{font-size:min(36px,7.9vw)}
+li p{margin:10px 0 16px}
+li svg{margin-top:auto;transition:transform .25s}
+li a:hover svg{transform:translateX(8px)}
+.ding{flex:0 0 52%;position:relative}
+.ding img{position:absolute;left:8px;top:24px;width:calc(100% - 26px);max-width:200px;height:auto;transform:rotate(5deg)}
+.skizze{outline:1.5px solid var(--blau)}
+.fertig{clip-path:polygon(66% 0,101% 0,101% 101%,34% 101%)}
+footer{display:flex;gap:20px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));color:#cdd1dc;font-size:15px}
+footer a{padding:10px 0}
+@media(prefers-reduced-motion:no-preference){
+.echt{animation:echt 1.9s .5s cubic-bezier(.65,0,.15,1) both}
+@keyframes echt{from{clip-path:polygon(0 145%,100% 101%,100% 101%,0 145%)}}
+.fertig{animation:fertig 1.6s 1.1s cubic-bezier(.65,0,.15,1) both}
+@keyframes fertig{from{clip-path:polygon(134% 0,134% 0,102% 101%,102% 101%)}}
+@supports(animation-timeline:view()){
+li:nth-child(n+2) .fertig{animation:fertig linear both;animation-timeline:view();animation-range:entry 30% cover 55%}}}
+@media(min-width:800px){
+body{display:grid;gap:12px;padding:12px;grid-template:1fr auto/minmax(0,1fr) minmax(0,1fr)}
+.kopf{grid-row:1/3;height:calc(100vh - 24px);min-height:600px;position:sticky;top:12px}
+.plan,.echt{--u:max(min(1cqw,.65vh),.645cqw)}
+h1{left:34px;top:30px;font-size:min(16cqw,14.5vh)}.wer{left:24px;bottom:24px;font-size:17px}
+ul{margin:0;gap:12px;align-content:start}
+li a{min-height:240px}li a:has(.ding){min-height:min(440px,62vh)}li div{padding:34px 0 30px 34px}h2,h2.lang{font-size:56px}li p{font-size:19px}
+.ding img{left:10%;top:40px;max-width:280px}}
+
+.titel{height:auto;min-height:250px;padding:18px 22px 26px;display:flex;flex-direction:column;justify-content:space-between;gap:46px;background:linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px) -1px -1px/26px 26px,linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px) -1px -1px/26px 26px,var(--blau)}
+.titel a{font-weight:600;padding:8px 0;align-self:start;text-underline-offset:4px}.titel h1{position:static}.titel p{font-size:19px;max-width:26ch;margin-top:14px}
+.ding .figur{transform:none;left:0;top:22px;max-width:none;width:calc(100% - 16px);height:calc(100% - 40px);object-fit:contain}
+@media(min-width:800px){.titel{height:calc(100vh - 24px);padding:30px 34px}.titel p{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="kopf titel"><a href="../">← Aus Ideen Dinge</a><div><h1><span>3D-</span><span>Drucke</span></h1><p>Erst eine Idee, dann ein Modell, dann ein Ding aus dem Drucker.</p></div></header>
+<main><ul><li><a href="akari-no-ma/" style="--f:#ffd13b"><div><h2>Akari no Ma</h2><p>Tischleuchte mit zwölf Schalen, die sich öffnen. Gerade im Druck.</p><svg width="42" height="30" viewBox="0 0 42 30" aria-hidden="true"><path d="M1 15h37M26 3l12 12-12 12" fill="none" stroke="currentColor" stroke-width="3.4"/></svg></div><span class="ding"><img src="../bilder/leuchte-skizze.webp" alt="" width="600" height="487"><img class="fertig" src="../bilder/leuchte.webp" alt="" width="600" height="487"></span></a></li><li><a href="eula/" style="--f:#cdcbe2"><div><h2>Eula</h2><p>Die Eule aus „Lernen mit Eula“, 8&nbsp;cm hoch.</p><svg width="42" height="30" viewBox="0 0 42 30" aria-hidden="true"><path d="M1 15h37M26 3l12 12-12 12" fill="none" stroke="currentColor" stroke-width="3.4"/></svg></div><span class="ding"><img class="figur" src="../bilder/eula-figur.webp" alt=""></span></a></li></ul></main>
+</body>
+</html>

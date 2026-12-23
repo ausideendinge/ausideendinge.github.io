@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Akari no Ma · 3D-Druck</title>
+<meta name="description" content="Tischleuchte Akari no Ma als drehbares 3D-Modell.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(../../faltwerkstatt/lib/zen-kaku-gothic-new-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(../../faltwerkstatt/lib/zen-kaku-gothic-new-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Zen Kaku Gothic New";font-weight:900;font-display:swap;src:url(../../faltwerkstatt/lib/zen-kaku-gothic-new-latin-900-normal.woff2) format("woff2")}</style>
+<style>
+:root{--ink:#efe6d4;--dim:#b7ab95;--field:#1d1914;--line:#4a4136;--acc:#e08a5f}
+:root.tag{--ink:#2b2722;--dim:#6a6257;--field:#e9e1d2;--line:#b9ad9a;--acc:#9a4526}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--field);color:var(--ink);font:16px/1.4 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;transition:background .5s,color .5s}
+#buehne{position:relative;touch-action:none}
+#buehne canvas{display:block;width:100%;height:100%;outline-offset:-3px}
+.hub{position:absolute;left:20px;top:8px;z-index:2;color:inherit;font-weight:700;padding:10px 0;text-underline-offset:4px}
+h1{position:absolute;left:20px;top:52px;margin:0;font-size:clamp(24px,5vw,36px);line-height:1.05;font-weight:500;pointer-events:none}
+#stand{position:absolute;left:20px;top:clamp(84px,calc(76px + 2.2vw),100px);margin:0;color:var(--dim);pointer-events:none}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px 32px;align-items:center;padding:14px 20px 18px;border-top:1px solid var(--line)}
+label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-weight:500}
+output{color:var(--dim);font-weight:400;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--acc);cursor:pointer}
+.k{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;color:var(--ink);background:none;border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 18px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--field)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:700px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 20px;padding:10px 16px 14px}.k{grid-column:1/-1}button{flex:1;padding:0 8px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="buehne"><a class="hub" href="../">← 3D-Drucke</a><h1>Akari no Ma</h1><p id="stand" role="status">Modell lädt …</p></main>
+<form id="f">
+<label for="auf">Öffnung <output id="aufw">0°</output><input type="range" id="auf" min="0" max="90" step="0.5" value="40"></label>
+<label for="exp">Explosion <output id="expw">0 %</output><input type="range" id="exp" min="0" max="100" step="1" value="0"></label>
+<div class="k"><button type="button" id="spiel">Öffnen</button><button type="button" id="tag" aria-pressed="false">Tag</button><button type="button" id="nacht" aria-pressed="true">Nacht</button></div>
+</form>
+<script src="../lib/three.min.js"></script>
+<script src="../lib/OrbitControls.js"></script>
+<script>{
+const $=i=>document.getElementById(i),host=$('buehne'),T=window.THREE;
+const los=async()=>{
+if(!T)throw Error('3D-Bibliothek nicht erreichbar');
+const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.outputEncoding=T.sRGBEncoding;r.physicallyCorrectLights=true;r.domElement.tabIndex=0;r.domElement.setAttribute('aria-label','3D-Modell, mit Finger oder Maus drehen');host.prepend(r.domElement);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(28,1,10,6000);cam.up.set(0,0,1);
+const oc=new T.OrbitControls(cam,r.domElement);oc.target.set(0,0,62);oc.enablePan=false;oc.minDistance=220;oc.maxDistance=1600;oc.maxPolarAngle=1.75;
+const M=(c,o={})=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:.85,...o});
+const schale=M('#f6f3ea'),holz=M('#e8dbb7'),dunkel=M('#4d3324'),akzent=M('#b15533'),alu=M('#c4c6c8',{roughness:.4,metalness:.6}),gummi=M('#333'),
+ papier=M('#f5dbab',{emissive:new T.Color('#ff9a3c').convertSRGBToLinear(),side:T.DoubleSide}),weiss=M('#f2f1ec',{emissive:new T.Color('#ff9a3c').convertSRGBToLinear()}),leuchte=M('#c9cbcc',{roughness:.5}),leucht=M('#fff6e4',{emissive:new T.Color('#ffb566').convertSRGBToLinear()});
+// Name: [Material, Drehwinkel der Kopien, Versatz in der Explosion]
+const P={boden:[holz,[0],-150],stahl:[alu,0,-118],fuss:[gummi,0,-175],schwalbe:[holz,[0,60,120,180,240],-70,30],schwalbe_indigo:[akzent,[300],-70,30],sockel:[holz,[0],-70],feder:[schale,[0,120,240],-50,34],keilgabel:[schale,[0],-108],scheibe:[schale,[0],0],griffring:[holz,[0],-28],marke:[akzent,[0],-28],schieber:[schale,0,30,26],deck:[holz,[0],55],kumiko:[dunkel,[45,105,165,225,285,345],85,38],kranz:[dunkel,[0],112],diffusor:[papier,[0],150],modul:[leuchte,[0],178],krone:[schale,[0],212],scheitel:[schale,[0],250]};
+for(let i=1;i<13;i++)P['schale_'+i]=[schale,0,70,105];
+const D=await(await fetch('modell.json')).json(),B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,alle=[],rad=Math.PI/180;
+for(const n in P){if(!D[n])continue;const g=new T.BufferGeometry(),v=Float32Array.from(new Int16Array(B(D[n][0])),x=>x/200),i=B(D[n][2]);
+ g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(B(D[n][1])),3,true));g.setIndex(new T.BufferAttribute(v.length/3<65536?new Uint16Array(i):new Uint32Array(i),1));
+ const [mat,win,dz,dr=0]=P[n],nr=n.startsWith('schale_')?+n.slice(7)-1:-1;
+ const w=nr>=0?[30*nr]:n=='schieber'?[...Array(12)].map((_,k)=>30*k):n=='stahl'?[30,150,210,330].map(a=>a):n=='fuss'?[30,75,105,150,210,270,330]:win;
+ for(const a of w){const m=new T.Mesh(g,mat);m.castShadow=!['blende','modul','krone'].includes(n);m.receiveShadow=n!='diffusor';
+  const e={m,n,a:a*rad,dz,dr,gleit:nr>=0||n=='schieber',dreh:['scheibe','griffring','marke'].includes(n)};
+  if(n=='stahl'){const x=(a<90||a>270?1:-1)*32.91,y=(a<180?1:-1)*19;e.fix=[x,y,4.4];e.a=0}
+  if(n=='fuss')e.fix=[57*Math.cos(a*rad),57*Math.sin(a*rad),3.6],e.a=0;
+  sc.add(m);alle.push(e)}}
+const tisch=new T.Mesh(new T.CircleGeometry(1500,64),M('#a58d6e'));tisch.receiveShadow=true;tisch.position.z=1.1;sc.add(tisch);
+const hemi=new T.HemisphereLight('#dfe8ff','#8a7354',1);hemi.position.set(0,0,1);sc.add(hemi);
+const sonne=new T.DirectionalLight('#fff4e2',1);sonne.position.set(-420,-360,620);sonne.castShadow=true;sonne.shadow.mapSize.set(2048,2048);Object.assign(sonne.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:100,far:1600});sonne.shadow.bias=-.0006;sonne.shadow.normalBias=.6;sc.add(sonne);
+const punkt=new T.Group();sc.add(punkt);const lampen=[0,1,2,3].map(k=>{const l=new T.PointLight('#ffab57',1,0,2);l.position.set(15*Math.cos(k*1.57+.4),15*Math.sin(k*1.57+.4),0);l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.camera.near=4;l.shadow.camera.far=900;l.shadow.bias=-.003;l.shadow.normalBias=.7;punkt.add(l);return l});
+// Weicher Anteil: leuchtet nur im Inneren und auf die Innenseiten der Schalen
+const glut=new T.PointLight('#ff9f47',1,165,1.6);sc.add(glut);
+let nacht=true,mix=0,offen=40,ex=0,ziel=null;
+const setz=()=>{const d=24*offen/90,E=ex/100;
+ for(const e of alle){const R=(e.gleit?d:0)+e.dr*E,c=Math.cos(e.a),s=Math.sin(e.a),f=e.fix||[0,0,0];e.m.rotation.z=e.a+(e.dreh?offen*rad:0);e.m.position.set(f[0]+R*c,f[1]+R*s,f[2]+e.dz*E+(E?175*Math.min(1,E*1.2):0));}
+ punkt.position.z=90+(ex?175*Math.min(1,E*1.2)+172*E:0);glut.position.set(0,0,punkt.position.z-4);glut.distance=104+22*offen/90+60*E;oc.target.z=62+E*230;
+ $('aufw').textContent=Math.round(offen)+'°';$('expw').textContent=ex+' %';$('stand').textContent=ex>3?'Alle Teile, gesteckt und verkeilt':offen<2?'Geschlossen':offen>88?'Offen':offen>40&&offen<50?'Halb offen':'Ring um '+Math.round(offen)+'° gedreht';
+ $('spiel').textContent=(ziel??offen)>45?'Schließen':'Öffnen'};
+const licht=()=>{const t=mix;const h=(a,b)=>new T.Color(a).lerp(new T.Color(b),t).convertSRGBToLinear();sc.background=h('#12100d','#efe9dd');hemi.intensity=.17+t*2.3;sonne.intensity=.07+t*2.6;lampen.forEach(l=>l.intensity=(1-t*.72)*11000);glut.intensity=(1-t*.6)*(5200+3000*offen/90);papier.emissiveIntensity=weiss.emissiveIntensity=1.5-1.0*t;leucht.emissiveIntensity=2;r.toneMappingExposure=1.05-.1*t;const a=cam.position.length();sc.fog=new T.Fog(sc.background,a+250,a+1000)};
+let warte=0;const mal=()=>{if(!warte)warte=requestAnimationFrame(bild)};
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const bild=()=>{warte=0;let w=false;const zm=nacht?0:1;if(Math.abs(mix-zm)>.004){mix=ruhig?zm:mix+(zm-mix)*.12;w=true}else mix=zm;licht();
+ if(ziel!==null){const q=ziel-offen;if(Math.abs(q)<.4||ruhig){offen=ziel;ziel=null}else{offen+=Math.sign(q)*Math.min(Math.abs(q),Math.max(.35,Math.min(1.5,Math.abs(q)*.08)));w=true}$('auf').value=offen}
+ setz();oc.update();r.render(sc,cam);if(w)mal()};
+const gr=()=>{const b=host.clientWidth,h=host.clientHeight;r.setSize(b,h,false);cam.aspect=b/h;const k=Math.max(1,.95/cam.aspect);cam.updateProjectionMatrix();if(!gr.da){const d=640*k;cam.position.set(-.33*d,-.87*d,62+.36*d);gr.da=1}mal()};
+oc.addEventListener('change',mal);const ro=new ResizeObserver(gr);ro.observe(host);
+$('auf').oninput=e=>{ziel=null;offen=+e.target.value;mal()};
+$('exp').oninput=e=>{const a=ex;ex=+e.target.value;const f=(1+ex/100*1.5)/(1+a/100*1.5),t0=62+a*2.3,t1=62+ex*2.3;cam.position.set(cam.position.x*f,cam.position.y*f,t1+(cam.position.z-t0)*f);mal()};
+$('spiel').onclick=()=>{ziel=(ziel??offen)>45?0:90;mal()};
+const um=n=>{nacht=n;document.documentElement.classList.toggle('tag',!n);$('tag').ariaPressed=!n;$('nacht').ariaPressed=n;mal()};$('tag').onclick=()=>um(false);$('nacht').onclick=()=>um(true);
+$('f').onsubmit=e=>e.preventDefault();
+const zust=()=>({offen,ex,nacht});claude_hot:{const h=window.claude?.hot;h?.snapshot?.(zust);h?.ready?.(d=>{if(d&&d.offen!=null){offen=d.offen;ex=d.ex;$('auf').value=offen;$('exp').value=ex;um(d.nacht)}})}
+window.__v={set:(o,e,n,az)=>{offen=o;ex=e;$('auf').value=o;$('exp').value=e;um(n);mix=n?0:1;if(e){const d=1600;cam.position.set(-.33*d,-.87*d,62+e*2.3+.3*d)}bild()}};
+};
+los().catch(e=>{$('stand').textContent='Das Modell konnte nicht geladen werden: '+e.message});
+}</script></body></html>
