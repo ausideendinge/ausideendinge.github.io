@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:
 let done={};try{done=JSON.parse(localStorage.getItem('faltwerkstatt')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('faltwerkstatt',JSON.stringify(done))}catch(e){}};
 /* ---------- Galerie ---------- */
-const LV=[['Erstes Erfolgserlebnis','Kleine Ungenauigkeiten sieht man am Ende nicht.','palmblatt tropfen schwarm ballons stern mantas ginkgo falter'],['Ruhige Hände','Runden, kleben und geschwungen falten.','federn magnolie duenen seerose dahlie sukkulenten regatta tannen'],['Licht und Tiefe','Schneiden, schichten und zum Leuchten bringen.','kokon winterdorf canyon nebelwald'],['Architektur aus einem Blatt','Schneiden, falten, aufklappen. Ganz ohne Kleber.','lamellen arkaden rundbau kathedrale'],['Kunststücke','Viele Falten arbeiten zusammen.','qualle drehlicht sattel faltmeer plissee']];
+const LV=[['Zum Weiterbauen','Ein Wandrelief, das mit jeder Kachel wächst. Grat und First gehören zusammen.','grat first'],['Erstes Erfolgserlebnis','Kleine Ungenauigkeiten sieht man am Ende nicht.','palmblatt tropfen schwarm ballons stern mantas ginkgo falter'],['Ruhige Hände','Runden, kleben und geschwungen falten.','federn magnolie duenen seerose dahlie sukkulenten regatta tannen'],['Licht und Tiefe','Schneiden, schichten und zum Leuchten bringen.','kokon winterdorf canyon nebelwald'],['Architektur aus einem Blatt','Schneiden, falten, aufklappen. Ganz ohne Kleber.','lamellen arkaden rundbau kathedrale'],['Kunststücke','Viele Falten arbeiten zusammen.','qualle drehlicht sattel faltmeer plissee']];
 function gal(){$('gal').innerHTML=LV.map(([a,b,l])=>`<div class="lv"><h2>${a}</h2><span>${b}</span></div><div class="st" style="--n:${l.split(' ').length>4&&l.split(' ').length<8?5:4}">${l.split(' ').map(i=>OBJ.find(o=>o.id==i)).map(o=>`<button data-o="${o.id}"><div class="im"><img src="${o.id}.jpg" alt="" loading="lazy"></div><b>${o.name}</b><span>${o.teil}</span>${done[o.id]=='x'?'<i>Geschafft</i>':done[o.id]>0?`<i>Schritt ${done[o.id]}</i>`:''}</button>`).join('')}</div>`).join('')}
 /* ---------- Bühne ---------- */
 const view=$('view');let R=null;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){}
@@ -66,7 +66,7 @@ function ui(){
   const k=Math.min(s.count||0,st.to),fin=s.count?st.to>=s.count:st.u>=1;
   $('tx').textContent=s.count&&k?(fin&&st.k>=k?'Halt. Vergleiche in Ruhe, bevor es weitergeht.':s.ft(k)):s.t;$('tip').textContent=s.p||'';if(s.count&&k)$('nr').textContent+=`, ${k} von ${s.count}`;
   $('scr').style.display=s.count?'none':'';$('scr').value=st.u*1000;$('alt').style.display=s.count?'':'none';$('alt').disabled=fin;
-  $('main').textContent=st.bad&&st.bad.f?'Zurück zum richtigen Bild':s.count?(fin?'Von vorn':k?'Nächste Falte':'Erste Falte'):st.play?'Anhalten':fin?'Noch einmal zeigen':st.u>0?'Weiter':'Zeig mir den Griff';
+  $('main').textContent=st.bad&&st.bad.f?'Zurück zum richtigen Bild':s.count?(fin?'Von vorn':(k?'Nächste ':'Erste ')+(s.wort||'Falte')):st.play?'Anhalten':fin?'Noch einmal zeigen':st.u>0?'Weiter':'Zeig mir den Griff';
   $('next').textContent=st.s==N?'Geschafft':'Weiter';$('cb').innerHTML=s.chk.map((c,i)=>`<button id="c${i}" data-c="${i}" aria-pressed="${st.bad&&st.bad.i==i}">${c[0]}</button>`).join('');
   $('hilfe').hidden=!st.bad;$('hilfe').textContent=st.bad?s.chk[st.bad.i][1]:'';dirty=true}
 function go(n,u){const o=st.o;from=st.s&&n&&fit?fit:null;st.s=clamp(n,0,o.steps.length);st.u=u||0;st.k=st.to=0;st.bad=null;st.auto=false;st.az=st.el=0;st.zoom=1;st.play=false;

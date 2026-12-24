@@ -29,17 +29,17 @@ const enc=s=>[...s].map(c=>{const k=c.charCodeAt(0);return c=='('||c==')'||c=='\
 function pdf(id,spiegel){
   const S=seiten(id).map(p=>id=='federn'&&spiegel?{...p,items:p.items.map(i=>i.k=='berg'?{...i,k:'tal'}:i)}:p),   // Feder: Linien liegen beim Schneiden immer außen
    k=72/2.54,f=x=>x.toFixed(2),ob=[],pg=[];
-  S.forEach(s=>{const w=s.land?29.7:21,h=s.land?21:29.7,X=x=>f((spiegel?w-x:x)*k),L=['1 J 1 j'];
+  S.forEach(s=>{const sp=spiegel&&!s.fest,w=s.land?29.7:21,h=s.land?21:29.7,X=x=>f((sp?w-x:x)*k),L=['1 J 1 j'];
     const st={cut:'0.12 0.07 0.09 RG 0.7 w [] 0 d',berg:'0.83 0.17 0.09 RG 0.8 w [6 2.5] 0 d',tal:'0.11 0.29 0.79 RG 0.8 w [6 2.2 0.4 2.2] 0 d',hilf:'0.5 g 0.5 G 0.5 w [0.1 3] 0 d'};
     const text=(x,y,t,g,b,c='0.12 0.07 0.09 rg')=>L.push(`BT ${c} /F${b?2:1} ${g} Tf ${f(x*k)} ${f(y*k)} Td (${enc(t)}) Tj ET`);
     for(const q of['hilf','tal','berg','cut']){const I=s.items.filter(i=>i.k==q);if(!I.length)continue;L.push(st[q]);I.forEach(i=>L.push(i.p.map((p,n)=>`${X(p[0])} ${f(p[1]*k)} ${n?'l':'m'}`).join(' ')+' S'))}
     s.items.filter(i=>i.k=='punkt').forEach(i=>{const[x,y]=i.p[0],r=.07;L.push('[] 0 d 0.12 0.07 0.09 RG 0.6 w '+Array.from({length:13},(_,n)=>`${X(x+r*Math.cos(n*Math.PI/6))} ${f((y+r*Math.sin(n*Math.PI/6))*k)} ${n?'l':'m'}`).join(' ')+' S')});
-    s.items.filter(i=>i.k=='text').forEach(i=>text(spiegel?w-i.x-i.s.length*i.g*.018:i.x,i.y,i.s,i.g,i.b));
+    s.items.filter(i=>i.k=='text').forEach(i=>text(sp?w-i.x-i.s.length*i.g*.018:i.x,i.y,i.s,i.g,i.b));
     // Fußzeile: Titel, Legende, Kontrollmaß
     const y=.75;text(1,y,s.t,s.land?9.5:Math.min(9.5,9.5*31/s.t.length),1);const x0=w-13.6;
     const leg=(x,q,t)=>{L.push(st[q],`${f(x*k)} ${f((y+.1)*k)} m ${f((x+.9)*k)} ${f((y+.1)*k)} l S`);text(x+1.05,y,t,7)};
     leg(x0,'cut','schneiden');leg(x0+2.7,'berg','Berg');leg(x0+4.7,'tal','Tal');L.push('0.12 0.07 0.09 RG 0.7 w [] 0 d',`${f((w-6)*k)} ${f((y+.1)*k)} m ${f((w-1)*k)} ${f((y+.1)*k)} l S`);[w-6,w-1].forEach(x=>L.push(`${f(x*k)} ${f((y-.02)*k)} m ${f(x*k)} ${f((y+.22)*k)} l S`));text(w-5.6,y+.2,'5 cm, Druck auf 100 %',6.5);
-    text(1,y-.34,spiegel?'Auf die Rückseite des schönen Papiers drucken. Hier schneiden und rillen, dann umdrehen und nach der 3D-Anleitung falten.':'Übungsvorlage: Die bedruckte Seite liegt oben.',6.5);
+    text(1,y-.34,s.fest?'Diese Seite bleibt, wie sie ist. Sie wird nicht gefaltet.':spiegel?'Auf die Rückseite des schönen Papiers drucken. Hier schneiden und rillen, dann umdrehen und nach der 3D-Anleitung falten.':'Übungsvorlage: Die bedruckte Seite liegt oben.',6.5);
     pg.push([w,h,L.join('\n')])});
   const n=pg.length;ob[1]='<</Type/Catalog/Pages 2 0 R>>';ob[2]=`<</Type/Pages/Count ${n}/Kids[${pg.map((_,i)=>`${5+2*i} 0 R`).join(' ')}]>>`;ob[3]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>';ob[4]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>';
   pg.forEach(([w,h,c],i)=>{ob[5+2*i]=`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${f(w*k)} ${f(h*k)}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+2*i} 0 R>>`;ob[6+2*i]=`<</Length ${c.length}>>\nstream\n${c}\nendstream`});
