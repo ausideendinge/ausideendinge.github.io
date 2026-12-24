@@ -3,8 +3,8 @@ const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:
 let done={};try{done=JSON.parse(localStorage.getItem('faltwerkstatt')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('faltwerkstatt',JSON.stringify(done))}catch(e){}};
 /* ---------- Galerie ---------- */
-const LV=[['Zum Weiterbauen','Ein Wandrelief, das mit jeder Kachel wächst. Grat und First gehören zusammen.','grat first'],['Erstes Erfolgserlebnis','Kleine Ungenauigkeiten sieht man am Ende nicht.','palmblatt tropfen schwarm ballons stern mantas ginkgo falter'],['Ruhige Hände','Runden, kleben und geschwungen falten.','federn magnolie duenen seerose dahlie sukkulenten regatta tannen'],['Licht und Tiefe','Schneiden, schichten und zum Leuchten bringen.','kokon winterdorf canyon nebelwald'],['Architektur aus einem Blatt','Schneiden, falten, aufklappen. Ganz ohne Kleber.','lamellen arkaden rundbau kathedrale'],['Kunststücke','Viele Falten arbeiten zusammen.','qualle drehlicht sattel faltmeer plissee']];
-function gal(){$('gal').innerHTML=LV.map(([a,b,l])=>`<div class="lv"><h2>${a}</h2><span>${b}</span></div><div class="st" style="--n:${l.split(' ').length>4&&l.split(' ').length<8?5:4}">${l.split(' ').map(i=>OBJ.find(o=>o.id==i)).map(o=>`<button data-o="${o.id}"><div class="im"><img src="${o.id}.jpg" alt="" loading="lazy"></div><b>${o.name}</b><span>${o.teil}</span>${done[o.id]=='x'?'<i>Geschafft</i>':done[o.id]>0?`<i>Schritt ${done[o.id]}</i>`:''}</button>`).join('')}</div>`).join('')}
+const LV=[['Zum Weiterbauen','Ein Wandrelief, das mit jeder Kachel wächst. Grat und First gehören zusammen.','grat first'],['Codes fürs Zuhause','Schön anzusehen und nützlich. Jedes Stück trägt deinen eigenen QR-Code.','codebluete codeaufbruch codestadt codestrudel codewoge codebasalt'],['Erstes Erfolgserlebnis','Kleine Ungenauigkeiten sieht man am Ende nicht.','palmblatt tropfen schwarm ballons stern mantas ginkgo falter'],['Ruhige Hände','Runden, kleben und geschwungen falten.','federn magnolie duenen seerose dahlie sukkulenten regatta tannen'],['Licht und Tiefe','Schneiden, schichten und zum Leuchten bringen.','kokon winterdorf canyon nebelwald'],['Architektur aus einem Blatt','Schneiden, falten, aufklappen. Ganz ohne Kleber.','lamellen arkaden rundbau kathedrale'],['Kunststücke','Viele Falten arbeiten zusammen.','qualle drehlicht sattel faltmeer plissee']];
+function gal(){$('gal').innerHTML=LV.map(([a,b,l])=>`<div class="lv"><h2>${a}</h2><span>${b}</span></div><div class="st" style="--n:${({5:5,6:3,7:5})[l.split(' ').length]||4}">${l.split(' ').map(i=>OBJ.find(o=>o.id==i)).map(o=>`<button data-o="${o.id}"><div class="im"><img src="${o.id}.jpg" alt="" loading="lazy"></div><b>${o.name}</b><span>${o.teil}</span>${done[o.id]=='x'?'<i>Geschafft</i>':done[o.id]>0?`<i>Schritt ${done[o.id]}</i>`:''}</button>`).join('')}</div>`).join('')}
 /* ---------- Bühne ---------- */
 const view=$('view');let R=null;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){}
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(26,1,1,600);C.up.set(0,0,1);
@@ -61,7 +61,7 @@ function ui(){
   $('pic').hidden=!!s;if(!s){$('pic').src=o.id+'.jpg';$('pic').alt=o.name}$('key').hidden=$('rs').hidden=!s;if(R)R.domElement.style.display=s?'':'none';
   $('dots').innerHTML=[{n:'Ziel'},...o.steps].map((x,i)=>`<button id="d${i}" data-s="${i}" aria-label="${i?'Schritt '+i+': ':''}${x.n}" ${i==st.s?'aria-current="step"':''} class="${i<st.s?'on':i==st.s?'now':''}"><i></i></button>`).join('');
   $('nr').textContent=s?`Schritt ${st.s} von ${N}`:o.teil;$('ti').textContent=s?s.n:o.name;
-  $('goal').style.display=s?'none':'grid';$('ctl').style.display=s?'grid':'none';$('chk').hidden=!s;$('mat').hidden=!!s;
+  $('goal').style.display=s?'none':'grid';$('qrf').hidden=!o.qr;if(o.qr&&!s)qrUi();$('ctl').style.display=s?'grid':'none';$('chk').hidden=!s;$('mat').hidden=!!s;
   if(!s){$('tx').textContent=o.goal;$('tip').textContent='';$('mat').innerHTML=o.mat.map(x=>`<li>${x}</li>`).join('');return}
   const k=Math.min(s.count||0,st.to),fin=s.count?st.to>=s.count:st.u>=1;
   $('tx').textContent=s.count&&k?(fin&&st.k>=k?'Halt. Vergleiche in Ruhe, bevor es weitergeht.':s.ft(k)):s.t;$('tip').textContent=s.p||'';if(s.count&&k)$('nr').textContent+=`, ${k} von ${s.count}`;
@@ -71,7 +71,7 @@ function ui(){
   $('hilfe').hidden=!st.bad;$('hilfe').textContent=st.bad?s.chk[st.bad.i][1]:'';dirty=true}
 function go(n,u){const o=st.o;from=st.s&&n&&fit?fit:null;st.s=clamp(n,0,o.steps.length);st.u=u||0;st.k=st.to=0;st.bad=null;st.auto=false;st.az=st.el=0;st.zoom=1;st.play=false;
   if(st.s){fit=fitting();bl=from&&!still?0:1;if(!from)from=fit;st.play=!still&&!step().count;if(still&&!step().count)st.u=1;if(done[o.id]!='x'){done[o.id]=st.s;save()}}ui();size();$('pan').scrollTop=0}
-function open(id){const o=OBJ.find(x=>x.id==id);for(const k in sh)sh[k].free();sh={};fit=from=null;st.o=o||null;if(o){for(const k in o.parts)sh[k]=sheet(o.parts[k],o.farben&&o.farben[k]);go(0)}else ui();scrollTo(0,0)}
+function open(id){const o=OBJ.find(x=>x.id==id);for(const k in sh)sh[k].free();sh={};fit=from=null;st.o=o||null;if(o){if(o.neu){try{o.neu()}catch(e){QRC.s.txt='Hallo';QRC.s.k='text';o.neu()}}for(const k in o.parts)sh[k]=sheet(o.parts[k],o.farben&&o.farben[k]);go(0)}else ui();scrollTo(0,0)}
 const nav=id=>{if(location.hash.slice(1)!=id){try{history.pushState(null,'',id?'#'+id:location.pathname+location.search)}catch(e){location.hash=id}}open(id)};
 $('gal').onclick=e=>{const b=e.target.closest('button');if(b)nav(b.dataset.o)};$('back').onclick=()=>nav('');
 $('los').onclick=()=>{const d=done[st.o.id];go(1)};$('prev').onclick=()=>go(st.s-1);$('next').onclick=()=>{if(st.s==st.o.steps.length){done[st.o.id]='x';save();nav('')}else go(st.s+1)};
@@ -81,6 +81,12 @@ $('alt').onclick=()=>{st.bad=null;st.auto=true;st.to=step().count;if(still)st.k=
 $('scr').oninput=e=>{st.u=e.target.value/1000;st.play=false;st.bad=null;ui()};
 $('cb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.c,s=step();st.bad=st.bad&&st.bad.i==i?null:{i,f:s.chk[i][2]};st.play=false;if(!s.count)st.u=1;else st.k=st.to;ui();$('c'+i).focus({preventScroll:true});if(st.bad)$('hilfe').scrollIntoView({block:'nearest'})};
 $('rs').onclick=()=>{st.az=st.el=0;st.zoom=1;dirty=true};
+/* Eigener Code */
+const QF={wlan:['ssid','psw'],link:['url'],text:['txt']};
+function qrUi(){const q=QRC.s;document.querySelectorAll('#qk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==q.k));for(const k in QF)QF[k].forEach(i=>{$('q-'+i).parentElement.hidden=k!=q.k;if(document.activeElement!=$('q-'+i))$('q-'+i).value=q[i]})}
+function qrNeu(){const o=st.o;let ok=true;try{o.neu()}catch(e){ok=false}$('qm').textContent=ok?(QRC.s.bsp?'Noch Beispieldaten. Trag deine eigenen ein, bevor du druckst.':'Dein Code steckt jetzt im 3D-Bild und in der Vorlage.')+' Die Eingaben bleiben auf diesem Gerät und werden nicht gespeichert.':'Das ist zu viel Text für einen gut lesbaren Code. Kürz ihn etwas, zum Beispiel mit einem kürzeren Link.';$('pdf0').disabled=$('pdf1').disabled=$('los').disabled=!ok;if(ok&&sh.c){sh.c.free();sh.c=sheet(o.parts.c,o.farben.c)}}
+$('qk').onclick=e=>{const b=e.target.closest('button');if(b){QRC.s.k=b.dataset.k;qrUi();qrNeu()}};
+Object.values(QF).flat().forEach(i=>$('q-'+i).addEventListener('input',e=>{QRC.s[i]=e.target.value;QRC.s.bsp=false;qrNeu()}));
 /* Vorlage speichern */
 let dl=null;const saveP=async r=>{const n=st.o.id+(r?'-rueckseite':'')+'.pdf';if(!dl){$('msg').textContent='Speichern geht in dieser Ansicht nicht. Öffne die Seite in Claude oder nutz das mitgelieferte PDF-Paket.';return}try{await dl.save({filename:n,data:new Blob([Uint8Array.from(VORLAGE.pdf(st.o.id,r),c=>c.charCodeAt(0))],{type:'application/pdf'})});$('msg').textContent='Gespeichert. Beim Drucken 100 % einstellen und das 5-cm-Maß nachmessen.'}catch(e){$('msg').textContent='Nicht gespeichert. Tippe noch einmal, wenn du die Vorlage brauchst.'}};
 $('pdf0').onclick=()=>saveP(false);$('pdf1').onclick=()=>saveP(true);dl={save({filename:n,data:b}){const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return Promise.resolve()}};
